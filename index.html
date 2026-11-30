@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Public Facility Feedback System</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:Arial,sans-serif; }
+    html { scroll-behavior:smooth; }
+    body { background:#f4f7fb; color:#263238; }
+    header { background:#173b57; color:white; padding:18px 7%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }
+    header h2 { font-size:22px; }
+    nav { display:flex; flex-wrap:wrap; gap:18px; }
+    nav a { color:white; text-decoration:none; font-size:14px; }
+    nav a:hover { color:#8de0d1; }
+    .hero { background:linear-gradient(120deg,#173b57,#247b83); color:white; text-align:center; padding:70px 20px; }
+    .hero h1 { font-size:clamp(27px,5vw,40px); margin-bottom:14px; }
+    .hero p { max-width:650px; margin:0 auto 24px; line-height:1.6; }
+    button { cursor:pointer; border:0; border-radius:6px; padding:12px 20px; font-weight:bold; }
+    .hero button { background:white; color:#173b57; }
+    .container { width:86%; max-width:1150px; margin:45px auto; }
+    .section-title { text-align:center; margin-bottom:25px; color:#173b57; }
+    .section-title h2 { font-size:27px; margin-bottom:8px; }
+    .section-title p { color:#65747e; }
+    .stats,.facility-list { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+    .stat-box,.facility-card,.form-box,.feedback-card { background:white; border-radius:10px; box-shadow:0 3px 12px #00000012; }
+    .stat-box { padding:25px; text-align:center; }
+    .stat-box h3 { color:#247b83; font-size:30px; margin-bottom:8px; }
+    .facility-card { overflow:hidden; }
+    .facility-icon { background:#dcefeb; text-align:center; font-size:48px; padding:25px; }
+    .facility-info { padding:20px; }
+    .facility-info h3 { color:#173b57; margin-bottom:10px; }
+    .facility-info p { color:#65747e; font-size:14px; line-height:1.6; }
+    .facility-info button { background:#247b83; color:white; margin-top:14px; }
+    .facility-info button:hover { background:#173b57; }
+    .form-box { max-width:700px; margin:auto; padding:30px; }
+    .form-box label { display:block; margin:15px 0 7px; font-weight:bold; }
+    .form-box input,.form-box select,.form-box textarea,.filter-box select {
+      width:100%; padding:12px; border:1px solid #ccd5dc; border-radius:5px; font-size:14px; background:white;
+    }
+    .form-box textarea { height:110px; resize:vertical; }
+    .form-box button { background:#247b83; color:white; margin-top:20px; }
+    .form-box button:hover { background:#173b57; }
+    .stars { display:flex; gap:8px; font-size:30px; cursor:pointer; color:#c5c5c5; }
+    .stars span.active { color:#f5ad27; }
+    .feedback-card { padding:20px; margin-bottom:15px; border-left:5px solid #247b83; }
+    .feedback-card h3 { color:#173b57; margin-bottom:8px; }
+    .feedback-card p { margin:6px 0; color:#65747e; line-height:1.5; }
+    .status { display:inline-block; background:#fff1c9; color:#8a6200; padding:5px 10px; border-radius:15px; font-size:12px; margin-top:8px; }
+    .resolve-button { background:#247b83; color:white; padding:7px 12px; margin-top:12px; display:block; }
+    .resolve-button:hover { background:#173b57; }
+    .stars span:focus { outline:2px solid #247b83; outline-offset:3px; }
+    .filter-box { max-width:260px; margin:0 0 20px auto; }
+    .empty { text-align:center; color:#65747e; padding:22px; background:white; border-radius:8px; }
+    footer { background:#173b57; color:white; text-align:center; padding:22px; margin-top:50px; line-height:1.8; }
+    @media(max-width:750px) {
+      .stats,.facility-list { grid-template-columns:1fr; }
+      header { flex-direction:column; align-items:flex-start; }
+      nav { gap:12px; }
+      .container { width:92%; }
+      .form-box { padding:20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>🏛️ PublicConnect</h2>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#facilities">Facilities</a>
+      <a href="#feedback">Give Feedback</a>
+      <a href="#reports">Reports</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="home">
+    <h1>Public Facility Feedback System</h1>
+    <p>Your opinion matters. Help us improve public facilities in your community by sharing your experience and reporting problems.</p>
+    <button onclick="document.getElementById('feedback').scrollIntoView()">Submit Feedback</button>
+  </section>
+
+  <section class="container" id="reports">
+    <div class="section-title">
+      <h2>Community Feedback Overview</h2>
+      <p>A quick look at the feedback submitted by residents.</p>
+    </div>
+    <div class="stats">
+      <div class="stat-box"><h3 id="totalCount">0</h3><p>Total Feedback</p></div>
+      <div class="stat-box"><h3 id="pendingCount">0</h3><p>Pending Issues</p></div>
+      <div class="stat-box"><h3 id="resolvedCount">0</h3><p>Resolved Issues</p></div>
+    </div>
+  </section>
+
+  <section class="container" id="facilities">
+    <div class="section-title">
+      <h2>Public Facilities</h2>
+      <p>Select a facility and tell us about your experience.</p>
+    </div>
+    <div class="facility-list">
+      <article class="facility-card">
+        <div class="facility-icon">📚</div>
+        <div class="facility-info"><h3>Public Library</h3><p>A quiet place for reading, studying and accessing educational resources.</p><button type="button" data-facility="Public Library">Give Feedback</button></div>
+      </article>
+      <article class="facility-card">
+        <div class="facility-icon">🌳</div>
+        <div class="facility-info"><h3>Community Park</h3><p>An open green space for walking, exercise and spending time outdoors.</p><button type="button" data-facility="Community Park">Give Feedback</button></div>
+      </article>
+      <article class="facility-card">
+        <div class="facility-icon">🏢</div>
+        <div class="facility-info"><h3>Community Centre</h3><p>A shared space for public meetings, local events and community activities.</p><button type="button" data-facility="Community Centre">Give Feedback</button></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="container" id="feedback">
+    <div class="section-title">
+      <h2>Submit Your Feedback</h2>
+      <p>Fill in the form below. All fields are required.</p>
+    </div>
+
+    <form class="form-box" id="feedbackForm">
+      <label for="residentName">Your Name</label>
+      <input type="text" id="residentName" placeholder="Enter your name" required>
+
+      <label for="facility">Select Facility</label>
+      <select id="facility" required>
+        <option value="">-- Choose a facility --</option>
+        <option>Public Library</option>
+        <option>Community Park</option>
+        <option>Community Centre</option>
+      </select>
+
+      <label for="category">Issue Category</label>
+      <select id="category" required>
+        <option value="">-- Choose an issue --</option>
+        <option>Cleanliness</option>
+        <option>Maintenance</option>
+        <option>Staff Behaviour</option>
+        <option>Safety</option>
+        <option>Other</option>
+      </select>
+
+      <label>Your Rating</label>
+      <div class="stars" id="starRating" aria-label="Choose a rating">
+        <span data-value="1" role="button" tabindex="0" aria-label="1 star">★</span><span data-value="2" role="button" tabindex="0" aria-label="2 stars">★</span>
+        <span data-value="3" role="button" tabindex="0" aria-label="3 stars">★</span><span data-value="4" role="button" tabindex="0" aria-label="4 stars">★</span>
+        <span data-value="5" role="button" tabindex="0" aria-label="5 stars">★</span>
+      </div>
+      <input type="hidden" id="rating" value="0">
+
+      <label for="message">Describe Your Feedback</label>
+      <textarea id="message" placeholder="Write your feedback or describe the issue..." required></textarea>
+
+      <button type="submit">Submit Feedback</button>
+    </form>
+  </section>
+
+  <section class="container">
+    <div class="section-title">
+      <h2>Feedback Records</h2>
+      <p>See the feedback submitted through this website.</p>
+    </div>
+    <div class="filter-box">
+      <select id="filterFacility">
+        <option value="All">Show All Facilities</option>
+        <option>Public Library</option>
+        <option>Community Park</option>
+        <option>Community Centre</option>
+      </select>
+    </div>
+    <div id="feedbackList">
+      <p class="empty">No feedback submitted yet.</p>
+    </div>
+  </section>
+
+  <footer>
+    <h3>PublicConnect</h3>
+    <p>Making our public facilities better through community feedback.</p>
+    <p>First Year HTML Project | Public Facility Feedback System</p>
+  </footer>
+
+  <script>
+    let feedbackData = [];
+
+    try {
+      const savedFeedback = JSON.parse(localStorage.getItem("publicConnectFeedback"));
+      if (Array.isArray(savedFeedback)) {
+        feedbackData = savedFeedback;
+      }
+    } catch (error) {
+      feedbackData = [];
+    }
+
+    let selectedRating = 0;
+    const stars = document.querySelectorAll("#starRating span");
+
+    function setRating(rating) {
+      selectedRating = rating;
+      document.getElementById("rating").value = rating;
+      stars.forEach(function(star) {
+        const value = Number(star.getAttribute("data-value"));
+        star.classList.toggle("active", value <= rating);
+        star.setAttribute("aria-pressed", value === rating ? "true" : "false");
+      });
+    }
+
+    stars.forEach(function(star) {
+      star.addEventListener("click", function() {
+        setRating(Number(this.getAttribute("data-value")));
+      });
+
+      star.addEventListener("keydown", function(event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          setRating(Number(this.getAttribute("data-value")));
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-facility]").forEach(function(button) {
+      button.addEventListener("click", function() {
+        document.getElementById("facility").value = this.getAttribute("data-facility");
+        document.getElementById("feedback").scrollIntoView({ behavior: "smooth" });
+        document.getElementById("residentName").focus();
+      });
+    });
+
+    document.getElementById("feedbackForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const name = document.getElementById("residentName").value.trim();
+      const facility = document.getElementById("facility").value;
+      const category = document.getElementById("category").value;
+      const message = document.getElementById("message").value.trim();
+
+      if (name === "") {
+        alert("Please enter your name.");
+        document.getElementById("residentName").focus();
+        return;
+      }
+
+      if (message === "") {
+        alert("Please describe your feedback.");
+        document.getElementById("message").focus();
+        return;
+      }
+
+      if (selectedRating === 0) {
+        alert("Please select a star rating.");
+        document.querySelector('#starRating [tabindex="0"]').focus();
+        return;
+      }
+
+      feedbackData.unshift({
+        name: name,
+        facility: facility,
+        category: category,
+        rating: selectedRating,
+        message: message,
+        status: "Pending",
+        date: new Date().toLocaleDateString()
+      });
+
+      localStorage.setItem("publicConnectFeedback", JSON.stringify(feedbackData));
+      this.reset();
+      setRating(0);
+      displayFeedback();
+      updateStatistics();
+
+      alert("Thank you! Your feedback has been submitted successfully.");
+      document.getElementById("feedbackList").scrollIntoView({ behavior: "smooth" });
+    });
+
+    function displayFeedback() {
+      const list = document.getElementById("feedbackList");
+      const filter = document.getElementById("filterFacility").value;
+      const filteredData = feedbackData
+        .map(function(item, originalIndex) {
+          return { item: item, originalIndex: originalIndex };
+        })
+        .filter(function(entry) {
+          return filter === "All" || entry.item.facility === filter;
+        });
+
+      list.innerHTML = "";
+
+      if (filteredData.length === 0) {
+        list.innerHTML = '<p class="empty">No feedback found for this facility.</p>';
+        return;
+      }
+
+      filteredData.forEach(function(entry) {
+        const item = entry.item;
+        const card = document.createElement("div");
+        card.className = "feedback-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = item.facility;
+
+        const details = document.createElement("p");
+        details.textContent = "Submitted by: " + item.name + " | " + item.date;
+
+        const issue = document.createElement("p");
+        issue.textContent = "Category: " + item.category;
+
+        const rating = document.createElement("p");
+        rating.textContent = "Rating: " + "★".repeat(item.rating) + "☆".repeat(5 - item.rating);
+
+        const message = document.createElement("p");
+        message.textContent = "Feedback: " + item.message;
+
+        const status = document.createElement("span");
+        status.className = "status";
+        status.textContent = "Status: " + item.status;
+
+        card.append(heading, details, issue, rating, message, status);
+
+        if (item.status === "Pending") {
+          const resolveButton = document.createElement("button");
+          resolveButton.type = "button";
+          resolveButton.className = "resolve-button";
+          resolveButton.textContent = "Mark as Resolved";
+          resolveButton.addEventListener("click", function() {
+            feedbackData[entry.originalIndex].status = "Resolved";
+            localStorage.setItem("publicConnectFeedback", JSON.stringify(feedbackData));
+            displayFeedback();
+            updateStatistics();
+          });
+          card.appendChild(resolveButton);
+        }
+
+        list.appendChild(card);
+      });
+    }
+
+    function updateStatistics() {
+      document.getElementById("totalCount").textContent = feedbackData.length;
+      document.getElementById("pendingCount").textContent =
+        feedbackData.filter(function(item) { return item.status === "Pending"; }).length;
+      document.getElementById("resolvedCount").textContent =
+        feedbackData.filter(function(item) { return item.status === "Resolved"; }).length;
+    }
+
+    document.getElementById("filterFacility").addEventListener("change", displayFeedback);
+    displayFeedback();
+    updateStatistics();
+  </script>
+</body>
+</html>
